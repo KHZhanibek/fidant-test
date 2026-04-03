@@ -1,7 +1,7 @@
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 
-const COOKIE = "usage_session";
+export const SESSION_COOKIE_NAME = "usage_session";
 
 function getSecret(): Uint8Array {
   const s = process.env.JWT_SECRET;
@@ -12,8 +12,9 @@ function getSecret(): Uint8Array {
 }
 
 export async function createSessionToken(userId: number): Promise<string> {
-  return new SignJWT({ sub: String(userId) })
+  return new SignJWT({})
     .setProtectedHeader({ alg: "HS256" })
+    .setSubject(String(userId))
     .setIssuedAt()
     .setExpirationTime("30d")
     .sign(getSecret());
@@ -21,7 +22,7 @@ export async function createSessionToken(userId: number): Promise<string> {
 
 export async function readSessionUserId(): Promise<number | null> {
   const jar = await cookies();
-  const token = jar.get(COOKIE)?.value;
+  const token = jar.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, getSecret());
@@ -33,16 +34,3 @@ export async function readSessionUserId(): Promise<number | null> {
     return null;
   }
 }
-
-export async function setSessionCookie(token: string): Promise<void> {
-  const jar = await cookies();
-  jar.set(COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
-}
-
-export { COOKIE as SESSION_COOKIE_NAME };
