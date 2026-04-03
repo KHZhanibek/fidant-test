@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: usage
+      POSTGRES_PASSWORD: usage
+      POSTGRES_DB: usage_analytics
+    ports:
+      - "5433:5432"
+    volumes:
+      - usage_pg:/var/lib/postgresql/data
+
+volumes:
+  usage_pg:
